@@ -1,22 +1,25 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>البوت متاعي</title>
-<style>
-body{font-family:sans-serif;font-size:18px;padding:16px}
-input,button{font-size:18px;padding:12px}
-</style>
-<h1>البوت متاعي</h1>
-<div id="chat"></div>
-<input id="msg" placeholder="اكتب هنا">
-<button onclick="send()">إرسال</button>
 <script>
-function send(){
-  const p = document.createElement("p");
-  p.textContent = "أنت: " + msg.value;
-  chat.append(p);
+let key = "";
+async function send(){
+  if(!key) key = (prompt("الصق المفتاح") || "").trim();
+  const text = msg.value;
+  if(!key || !text) return;
+  add("أنت: " + text);
   msg.value = "";
+  try{
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "x-goog-api-key": key},
+      body: JSON.stringify({contents:[{parts:[{text}]}]})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error.message);
+    add("البوت: " + d.candidates[0].content.parts[0].text);
+  }catch(e){ key = ""; add("خطأ: " + e.message); }
+}
+function add(t){
+  const p = document.createElement("p");
+  p.textContent = t;
+  chat.append(p);
 }
 </script>
-</html>
